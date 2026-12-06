@@ -6,6 +6,8 @@ The model is a one-piece two-colour print (white face + black grid) plus a separ
 
 Source: [`rgb-pixel-panel.scad`](rgb-pixel-panel.scad). Default 8×8 exports are in [`8x8/`](8x8/).
 
+For the flat back plate, print [the standalone STL](8x8/rgb-pixel-panel_backplate.stl). The bundled two-colour 3MF and Creality Cloud listing were prepared with the original raised back plate.
+
 The 8×8 print files are also on Creality Cloud: [RGB Pixel Panel 8x8](https://www.crealitycloud.com/model-detail/rgb-pixel-panel-8x8-led-matrix-diffuser).
 
 ## Key parameters
@@ -29,7 +31,7 @@ All units are millimetres. These are the ones you are most likely to touch; ever
 | `cap_relief` | true | Notch internal walls so they clear the 0603 caps |
 | `cap_relief_h` | 1.3 | Relief height (clears a 1.0 mm cap plus a little) |
 | `foot_size` | 2.0 | Square feet at wall crossings, where there is no cap |
-| `plate_shim` | 0.0 | Raise to tighten the clamp if a test fit is a little loose |
+| `plate_shim` | −0.3 | Leaves a flat plate with the default pocket and PCB. Raise to reduce play if needed. |
 | `mount_hole_d` | 3.2 | M3 clearance in the back plate |
 | `grid_mount_hole_d` | 2.6 | Blind M3 pilot in the grid (stops at the white face) |
 | `mount_hole_inset` | 2.5 | Hole centre in from the outer edge |
@@ -43,7 +45,7 @@ All units are millimetres. These are the ones you are most likely to touch; ever
 
 `min_plate_border` (5.0) and `hole_window_clearance` (3.0) keep the window a closed frame and leave plastic around the M3 holes; the window is shrunk automatically if a change would crowd a hole.
 
-The default 8×8 print is 90.4×90.4 mm (`pcb_size + 2*pcb_clearance + 2*frame_border`). Face + grid is 9.2 mm thick (`diffuser_thickness + grid_height + pcb_pocket_h`). The back plate is 1.6 mm plus a 0.3 mm boss.
+The default 8×8 print is 90.4×90.4 mm (`pcb_size + 2*pcb_clearance + 2*frame_border`). Face + grid is 9.2 mm thick (`diffuser_thickness + grid_height + pcb_pocket_h`). The flat back plate is 1.6 mm thick.
 
 ## Exporting other sizes (including 16×16)
 
@@ -66,15 +68,15 @@ In Creality Print, import the face and grid STLs and assemble them as one object
 Generic FDM notes that match the model (0.2 mm layers, 0.4 mm nozzle):
 
 - **Face + grid**, one job, face down on textured PEI. White face first, then black grid. Colour change at 0.6 mm (`diffuser_thickness`). No supports, no brim.
-- **Back plate**, printed separately, back on the bed, boss facing up. No supports.
+- **Back plate**, printed separately, back on the bed. No supports.
 
 The cap-relief notches open upward in this orientation, so they don’t need bridges. The pocket chamfer also prints with no overhang.
 
 ## Assembly
 
-1. Drop the board into the grid pocket, LEDs toward the grid (into the cells). The 0.6 mm pocket locates the 79.9 mm board; the 1.3 mm wall reliefs clear the caps; the 2×2 mm feet take the clamp load.
+1. Drop the board into the grid pocket, LEDs toward the grid (into the cells). The 0.6 mm pocket locates the 79.9 mm board, the 1.3 mm wall reliefs clear the caps, and the 2×2 mm feet support the PCB.
 2. Dress the wires through the back-plate window (they exit out the back, not through a plate edge).
-3. Seat the back plate. The 0.3 mm boss enters the pocket and presses the floppy board against the feet.
+3. Seat the back plate by hand. It should rest on the frame around all four edges. Check that the PCB drops fully into the pocket and that the solder joints and wires sit inside the window before tightening the screws.
 4. Fit four M3×8 socket caps through the 3.2 mm plate holes and self-tap into the 2.6 mm blind pilots in the grid. An 8 mm screw goes 1.6 mm through the plate and 6.4 mm into the 8.6 mm pilot, 2.2 mm short of the white face.
 
 ## Back-plate wire window
@@ -87,7 +89,7 @@ The plate is a closed frame: a solid border on all four sides, with an enclosed 
 
 `diffuser_thickness` must stay a multiple of 0.2 mm. 0.6 mm (3 layers) is a good starting point. Try 0.4 mm (2 layers) for a brighter panel, or 0.8–1.0 mm (4–5 layers) for a more even, slightly dimmer glow.
 
-If the back-plate clamp feels loose, raise `plate_shim` a little. If the corners feel thin, raise `frame_border` toward 5.5.
+If the PCB rattles, raise `plate_shim` a little to introduce a shallow boss, or add a thin soft pad on the inside of the plate over a clear area of the PCB. Check that the plate still seats by hand. If the corners feel thin, raise `frame_border` toward 5.5.
 
 ## License
 
@@ -99,4 +101,4 @@ What changed relative to that design:
 
 - One-piece two-colour print: a solid white face and a black grid in a single face-down job, instead of a slide-in diffuser panel.
 - A locating pocket, cap relief, and 2×2 mm feet sized for a thin 0.3 mm WS2812 board with 0603 caps between the LEDs.
-- A mostly-solid back plate with a boss, M3 clearance holes, and an enclosed wire window, so the floppy board is clamped flat and the cables leave out the back.
+- A mostly-solid back plate with M3 clearance holes and an enclosed wire window that captures the board and lets the cables leave out the back.

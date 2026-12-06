@@ -15,8 +15,8 @@
 //   '104' caps 1.0 mm in the gaps between LEDs. Internal walls have a
 //   1.3 mm relief at the board side with 2x2 mm feet at the crossings.
 //   A 0.6 mm locating pocket (80.4 mm) on the back holds the board.
-//   The back plate is mostly solid so the floppy board is pressed flat
-//   against the feet, with a cutout only over the pad strip.
+//   The back plate captures the board in the pocket with room for
+//   print tolerances, with a cutout over the pad strip.
 //
 // Units: millimetres
 // Print on the SPARKX i7, face DOWN, no supports (textured PEI,
@@ -29,8 +29,8 @@
 //                   Cell walls, outer frame, board pocket, cap relief
 //                   and feet, M3 pilots. Relief notches open UP, so
 //                   they need no bridges. Slot 1, black PLA.
-//   backplate     — a separate black print, BACK on the bed, 0.3 mm
-//                   boss facing up. 4x M3 screws (clearance in the
+//   backplate     — a separate black print, BACK on the bed.
+//                   4x M3 screws (clearance in the
 //                   plate, pilots in the grid).
 // Export two STLs that share this print coordinate frame and load
 // them as one object with parts in Creality Print. Colour change is
@@ -99,9 +99,10 @@ pocket_chamfer = 0.4;
 // Bare board thickness, measured away from any LED. Bee's calipers:
 // 0.3 mm (thin / flexible).
 pcb_thickness = 0.3;
-// If a test fit is slightly loose, raise this to close the clamp gap
-// (the back-plate boss moves closer to the grid feet by this amount).
-plate_shim = 0.0;
+// Adjustment from a nominal zero-clearance PCB fit. Negative values
+// leave extra room. The default makes a flat plate for the 0.6 mm
+// pocket and 0.3 mm PCB. Raise in small steps if the board rattles.
+plate_shim = -0.3;
 // LED package height above the PCB face (Bee measured 1.8 mm).
 led_height = 1.8;
 led_size_x = 5.0;
@@ -173,11 +174,9 @@ z_grid = diffuser_thickness;
 z_pcb  = diffuser_thickness + grid_height;
 z_back = z_pcb + pcb_pocket_h;
 
-// Clamp gap: how much of the board thickness the back-plate boss
-// must leave under the feet.
+// Target distance from the PCB seat to the inside of the plate.
 pcb_gap = pcb_thickness - plate_shim;
-// Boss on the back plate that enters the grid pocket and presses the
-// PCB. Height is the leftover pocket depth after the board is in.
+// An optional boss takes up any pocket depth beyond the target gap.
 boss_h = max(0, pcb_pocket_h - pcb_gap);
 boss_clearance = 0.2;
 
@@ -275,7 +274,7 @@ echo(str("White face: ", outer_w, " x ", outer_d, " x ",
 echo(str("Grid back pocket: ", pocket_size, " x ", pocket_size,
          " x ", pcb_pocket_h, " mm deep  (+",
          pcb_clearance, " mm each side)"));
-echo(str("Clamp gap (pcb_thickness - plate_shim): ", pcb_gap, " mm"));
+echo(str("Nominal PCB seat to back plate: ", pcb_pocket_h - boss_h, " mm"));
 echo(str("Back-plate boss: ", boss_h, " mm into the grid pocket"));
 echo(str("Cap relief: ", cap_relief, "  h=", cap_relief_h,
          " mm  foot=", foot_size, " x ", foot_size, " mm"));
@@ -505,15 +504,15 @@ module grid_part() {
 }
 
 // ---------------------------------------------------------------------------
-// Mostly-solid back plate. A raised boss enters the grid's locating
-// pocket and presses the 0.3 mm board against the feet. An enclosed
+// Mostly-solid back plate. An optional boss enters the grid's
+// locating pocket to reduce clearance behind the PCB. An enclosed
 // rounded window over the pad row and wire bends lets the cables
 // leave out the back. Solid border on all four sides. Print
 // back-down: the boss faces up, no supports.
 //
 // Print coords: z = 0 is the outside back. The border face is at
 // z = backplate_h (mates with the grid frame at z = z_back).
-// The boss top is at z = backplate_h + boss_h (contacts the PCB back).
+// The raised surface, if present, is at z = backplate_h + boss_h.
 // ---------------------------------------------------------------------------
 module backplate_body() {
     solid = backplate_total_h;
