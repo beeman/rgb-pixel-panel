@@ -1,0 +1,18 @@
+{"seed":1234,"steps":[
+{"m":"off","ms":2000,"label":"Get ready"},
+{"m":"text","ms":9000,"text":"Hello friends!","speed":99,"label":"Text"},
+{"m":"rainbow","ms":6000},
+{"m":"rain","ms":5000},
+{"m":"fire","ms":2500},
+{"m":"heart","ms":4500},
+{"m":"solana","ms":3500},
+{"m":"plasma","ms":5000},
+{"m":"fireworks","ms":6000},
+{"m":"sand","ms":8500},
+{"m":"snake","ms":18000,"seed":3},
+{"m":"breakout","ms":60000,"until":"cleared","hold":1000,"seed":143,"est":40491,"label":"Breakout (until cleared)"},
+{"m":"tetris","ms":65000,"until":"gameover","hold":1000,"seed":20,"est":48345,"label":"Tetris (until it fails)"},
+{"m":"text","ms":15000,"text":"Hello friends!","speed":99,"label":"Text"},
+{"m":"fireworks","ms":6000,"label":"Fireworks finale"},
+{"m":"off","ms":2000}
+]}

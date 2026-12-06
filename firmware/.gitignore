@@ -1,0 +1,8 @@
+secrets.h
+compile-output/
+tests/sim
+tests/sim_sources.inc
+user-media/
+build/
+compile_commands.json
+tests/compile_flags.txt

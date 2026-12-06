@@ -1,0 +1,17 @@
+# Match the existing firmware style. page_html.h (inlined HTML/JS) and
+# generated sources are excluded by the `just fmt` file list, not here.
+BasedOnStyle: LLVM
+IndentWidth: 2
+TabWidth: 2
+UseTab: Never
+ColumnLimit: 100
+PointerAlignment: Right
+ReferenceAlignment: Right
+BreakBeforeBraces: Attach
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: true
+AllowShortFunctionsOnASingleLine: Inline
+AlwaysBreakTemplateDeclarations: Yes
+SortIncludes: Never
+ReflowComments: false
+InsertNewlineAtEOF: true

@@ -1,0 +1,102 @@
+# Case
+
+A parametric OpenSCAD case and back plate for a WS2812-style 5050 matrix. Defaults are fitted to Bee’s measured 8×8 board: 79.9×79.9 mm, 10 mm pitch, 0.3 mm thick, 1.8 mm LEDs, 0603 caps in the gaps between LEDs.
+
+The model is a one-piece two-colour print (white face + black grid) plus a separate back plate.
+
+Source: [`rgb-pixel-panel.scad`](rgb-pixel-panel.scad). Default 8×8 exports are in [`8x8/`](8x8/).
+
+The 8×8 print files are also on Creality Cloud: [RGB Pixel Panel 8x8](https://www.crealitycloud.com/model-detail/rgb-pixel-panel-8x8-led-matrix-diffuser).
+
+## Key parameters
+
+All units are millimetres. These are the ones you are most likely to touch; everything else is at the top of the `.scad`.
+
+| Parameter | Default | What it does |
+| --- | --- | --- |
+| `cols`, `rows` | 8 | LED count |
+| `pitch` | 10.0 | LED centre-to-centre |
+| `pcb_size` | 79.9 | Board size (square). Set this to your actual board, not just `cols * pitch`. |
+| `pcb_thickness` | 0.3 | Bare board thickness, away from the LEDs |
+| `pcb_clearance` | 0.25 | Extra pocket room each side of the board |
+| `pcb_pocket_h` | 0.6 | Locating pocket depth in the grid back (3 layers) |
+| `led_height` | 1.8 | LED package height above the PCB |
+| `wall_thickness` | 1.0 | Cell walls (two perimeters on a 0.4 mm nozzle) |
+| `grid_height` | 8.0 | Mixing depth from the PCB face to the back of the white face |
+| `diffuser_thickness` | 0.6 | Solid white face; must be a multiple of the 0.2 mm layer height |
+| `frame_border` | 5.0 | Outer frame around the pocket; wide enough for an M3 pilot |
+| `corner_radius` | 2.0 | Outer corner radius of the print |
+| `cap_relief` | true | Notch internal walls so they clear the 0603 caps |
+| `cap_relief_h` | 1.3 | Relief height (clears a 1.0 mm cap plus a little) |
+| `foot_size` | 2.0 | Square feet at wall crossings, where there is no cap |
+| `plate_shim` | 0.0 | Raise to tighten the clamp if a test fit is a little loose |
+| `mount_hole_d` | 3.2 | M3 clearance in the back plate |
+| `grid_mount_hole_d` | 2.6 | Blind M3 pilot in the grid (stops at the white face) |
+| `mount_hole_inset` | 2.5 | Hole centre in from the outer edge |
+| `screw_length` | 8 | Length under the head of the socket cap |
+| `pad_win_from_edge` | 8.0 | Window start, in from the pad-side PCB edge |
+| `pad_win_to_edge` | 42.0 | Window end, in from the pad-side PCB edge |
+| `pad_win_x_from` | 4.0 | Window left edge, from the PCB’s left edge |
+| `pad_win_x_to` | 76.0 | Window right edge, from the PCB’s left edge |
+| `window_corner_r` | 2.5 | Window corner radius |
+| `wire_side` | `"ymax"` | Which PCB edge the pad row sits along (`ymin` or `ymax`) |
+
+`min_plate_border` (5.0) and `hole_window_clearance` (3.0) keep the window a closed frame and leave plastic around the M3 holes; the window is shrunk automatically if a change would crowd a hole.
+
+The default 8×8 print is 90.4×90.4 mm (`pcb_size + 2*pcb_clearance + 2*frame_border`). Face + grid is 9.2 mm thick (`diffuser_thickness + grid_height + pcb_pocket_h`). The back plate is 1.6 mm plus a 0.3 mm boss.
+
+## Exporting other sizes (including 16×16)
+
+Set `cols` and `rows`, and set `pcb_size` to the board you actually have. Leave `pitch` at 10 mm unless your LEDs are on a different grid. A 16×16 at 10 mm pitch still fits a 260 mm bed (the model echoes about 170.5 mm square when `pcb_size` is 160 mm).
+
+Export three STLs that share the same coordinate frame. Colour change is at `z = diffuser_thickness`.
+
+```sh
+openscad -o rgb-pixel-panel_face_white.stl -D 'part="face"' rgb-pixel-panel.scad
+openscad -o rgb-pixel-panel_grid_black.stl -D 'part="grid"' rgb-pixel-panel.scad
+openscad -o rgb-pixel-panel_backplate.stl  -D 'part="backplate"' rgb-pixel-panel.scad
+```
+
+`part="body"` is face+grid together, for a preview. `part="assembly"` and `part="section"` are preview-only.
+
+In Creality Print, import the face and grid STLs and assemble them as one object with parts (don’t centre each STL on its own first, or the colour change won’t line up). Assign white to the face and black to the grid. The back plate is a separate print.
+
+## Print settings
+
+Generic FDM notes that match the model (0.2 mm layers, 0.4 mm nozzle):
+
+- **Face + grid**, one job, face down on textured PEI. White face first, then black grid. Colour change at 0.6 mm (`diffuser_thickness`). No supports, no brim.
+- **Back plate**, printed separately, back on the bed, boss facing up. No supports.
+
+The cap-relief notches open upward in this orientation, so they don’t need bridges. The pocket chamfer also prints with no overhang.
+
+## Assembly
+
+1. Drop the board into the grid pocket, LEDs toward the grid (into the cells). The 0.6 mm pocket locates the 79.9 mm board; the 1.3 mm wall reliefs clear the caps; the 2×2 mm feet take the clamp load.
+2. Dress the wires through the back-plate window (they exit out the back, not through a plate edge).
+3. Seat the back plate. The 0.3 mm boss enters the pocket and presses the floppy board against the feet.
+4. Fit four M3×8 socket caps through the 3.2 mm plate holes and self-tap into the 2.6 mm blind pilots in the grid. An 8 mm screw goes 1.6 mm through the plate and 6.4 mm into the 8.6 mm pilot, 2.2 mm short of the white face.
+
+## Back-plate wire window
+
+The pads are a single row parallel to one PCB edge (`wire_side`, default `ymax`), a bit in from that edge. The wires solder on, bend 90°, and run across the back of the board.
+
+The plate is a closed frame: a solid border on all four sides, with an enclosed rounded window (2.5 mm corners) that the cables leave through. The default window is generous — 8–42 mm in from the pad-side PCB edge, and 4–76 mm across the board — so you can trim it later if it’s larger than you need. Flip `wire_side` to `"ymin"` if the board is rotated the other way.
+
+## Tuning the white face
+
+`diffuser_thickness` must stay a multiple of 0.2 mm. 0.6 mm (3 layers) is a good starting point. Try 0.4 mm (2 layers) for a brighter panel, or 0.8–1.0 mm (4–5 layers) for a more even, slightly dimmer glow.
+
+If the back-plate clamp feels loose, raise `plate_shim` a little. If the corners feel thin, raise `frame_border` toward 5.5.
+
+## License
+
+The hardware in this folder (the OpenSCAD source and the STLs) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+It is a new OpenSCAD model, not a verbatim copy, inspired by [Customisable LED matrix diffuser grid](https://www.thingiverse.com/thing:4973163) by htcam (Thingiverse thing:4973163).
+
+What changed relative to that design:
+
+- One-piece two-colour print: a solid white face and a black grid in a single face-down job, instead of a slide-in diffuser panel.
+- A locating pocket, cap relief, and 2×2 mm feet sized for a thin 0.3 mm WS2812 board with 0603 caps between the LEDs.
+- A mostly-solid back plate with a boss, M3 clearance holes, and an enclosed wire window, so the floppy board is clamped flat and the cables leave out the back.

@@ -1,0 +1,13 @@
+{
+  "name": "rgb-pixel-panel-backend",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Generic LAN control server for the RGB Pixel Panel: panel.v1 device gateway plus a paint/preview page.",
+  "type": "module",
+  "scripts": {
+    "start": "bun server.ts",
+    "test": "bun test test/",
+    "check-diffuser": "diff -u ../firmware/web-preview/diffuser.js public/diffuser.js && echo public/diffuser.js in sync"
+  },
+  "engines": { "bun": ">=1.1" }
+}

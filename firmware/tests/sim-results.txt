@@ -1,0 +1,213 @@
+layout: 32 option combos are all permutations of 0..63, ok
+calibrate on panel model with defaults:
+#......#
+..#.....
+.###....
+..#.....
+..#.....
+..#.....
+........
+#.......
+calibrate: corners and upward arrow correct, ok
+text 'l' at offset 5 on panel model:
+....##..
+.....#..
+.....#..
+.....#..
+.....#..
+.....#..
+....###.
+........
+text: every scroll offset renders the font unmirrored on the panel model, ok
+flags/solana/heart/calibrate across all rotations: ok
+snake AI: 10000 games, avg death len 63.37, max 64, avg steps 2786.0, wins(64) 7130,
+          loop-breaker moves 54180, loop deaths 0, games that hit the breaker 3256,
+          hung/cap 2870, adjacent-safe food max wait 1 steps, skipped forever 0
+         (old AI, same 10k games: avg len 30.51, max 56, avg steps 1448.8, 0 wins,
+          2303 games hit a 5000-step cap from looping)
+rain, fire: ok
+life: blinker wraps, glider moves one diagonal cell per 4 gens, reseeds run, ok
+fire: 400 frames, avg RGB=(238.1, 84.1, 0.0), avg sat=253.7, avg val=238.1, avg chroma=238.1
+      near-white (min>=180): 0 (0.00%), pale-yellow (R,G>=240): 0 (0.00%),
+      washed (val>=200 and chroma<=80): 0 (0.00%), all-channels-on (min>=40): 0 (0.00%), max(min channel)=0
+      fire orange/yellow (R>=200 G>=40 B<=20): 16609 (64.88%); solana purple: 0 (0.00%) teal: 0 (0.00%)
+      mean heat by row (0=top): 50 74 96 117 136 154 170 188
+      mid-run sample frame (hex RGB):
+      BF0000 BC0000 AF0000 A50000 B20000 DB0000 D50000 D20000 
+      FF1900 FF0C00 FF1E00 FF1300 FF0100 FF0C00 FF1300 FF1300 
+      FF2B00 FF3400 FF4600 FF2E00 FF2D00 FF1C00 FF2700 FF4000 
+      FF4000 FF5B00 FF5600 FF6300 FF5A00 FF4000 FF4400 FF4B00 
+      FF8100 FF7E00 FF8500 FF7E00 FF6F00 FF7F00 FF6600 FF7100 
+      FF7600 FF9300 FF9C00 FF9100 FF9C00 FF6A00 FF8E00 FF8700 
+      FF8C00 FFAE00 FFBA00 FFBC00 FF9A00 FFA200 FF9000 FFAB00 
+      FF7F00 FFD200 FFA200 FFBA00 FFBA00 FF6C00 FFBE00 FFC500 
+solana: 400 frames, avg RGB=(29.0, 120.2, 232.6), avg sat=255.0, avg val=255.0, avg chroma=255.0
+      near-white (min>=180): 0 (0.00%), pale-yellow (R,G>=240): 0 (0.00%),
+      washed (val>=200 and chroma<=80): 0 (0.00%), all-channels-on (min>=40): 0 (0.00%), max(min channel)=0
+      fire orange/yellow (R>=200 G>=40 B<=20): 0 (0.00%); solana purple: 7816 (30.53%) teal: 9523 (37.20%)
+      mid-run sample frame (hex RGB):
+      00FFDA 00FFBA 00FFA4 00FF97 00FF95 00FF9B 00FFAA 00FFC2 
+      00FFBA 00FFA4 00FF97 00FF95 00FF9B 00FFAA 00FFC2 00FFE3 
+      00FFA4 00FF97 00FF95 00FF9B 00FFAA 00FFC2 00FFE3 00EEFF 
+      00FF97 00FF95 00FF9B 00FFAA 00FFC2 00FFE3 00EEFF 00B9FF 
+      00FF95 00FF9B 00FFAA 00FFC2 00FFE3 00EEFF 00B9FF 007AFF 
+      00FF9B 00FFAA 00FFC2 00FFE3 00EEFF 00B9FF 007AFF 003AFF 
+      00FFAA 00FFC2 00FFE3 00EEFF 00B9FF 007AFF 003AFF 0006FF 
+      00FFC2 00FFE3 00EEFF 00B9FF 007AFF 003AFF 0006FF 2700FF 
+registry: 39 modes, keys unique, all 14 original keys present, demo exclusions ok
+all 39 modes x 8 layouts x 20 s: no crashes / out-of-bounds
+pong 30 min: 2756 paddle hits, 53 matches finished (first to 3)
+breakout 30 min: 941 bricks broken, 7 walls cleared, 22 misses, 14 stall resets
+tetris 30 min: 1882 pieces, 584 lines cleared, 17 games (reset after topping out)
+maze: 2000 mazes, all perfect (31 open px) and solvable, path length min 12 avg 17.8 max 28
+maze 10 min animated: 81 mazes carved, 80 solved by BFS
+sand 10 min: 165 fill+drain cycles
+fireworks 5 min: 479 bursts
+life 10 min: 78 reseeds (empty / still / short loop / 80 gens)
+life: age coloring (newborn green -> magenta), ages advance, ok
+clock 'no time yet' pattern:
+##.##.##
+##.##.##
+##.##.##
+##.##.##
+##.##.##
+##.##.##
+##.##.##
+##.##.##
+clock 23:38:45 (Bogota):
+.+..#..+
+.+..#..+
+.+.++.##
+.+.++.##
+##.#+.++
+##.#+.++
++#.#+.+#
++#.#+.+#
+clock: BCD columns correct for 23:38:45 Bogota, 'no time' pattern ok
+demo (5 s, no time): 360 switches in 30 min, 30/30 eligible modes visited, 2 early (game over) switches, max dwell 5016 ms
+  first 12: pong fireworks sprites lava pacman invaders langton breakout tetris fire maze fireflies 
+demo (30 s default, time set, empty text): clock included, text skipped, 30 modes,
+      129 switches in 60 min, 19 of them early because a game ended
+invaders 30 min: 289 waves cleared, 85 wins (3 waves), 17 losses
+flappy 30 min: 126 runs, 100 crashes (0 before score 6), best score 33
+pacman maze: 48 open cells, 48 reachable from the first, 0 dead ends
+pacman 30 min: 148 rounds, 114 cleared, 14 caught, 0 stalled out
+langton 30 min: 99 runs, 0 ended on a repeated state, 74 hit the 700-step cap
+langton: Brent cycle detector catches rho-shaped sequences (tails 0..5000, loop 1000)
+ripples 10 min: 1063 drops
+kaleido: 600 frames, all four quadrants mirror each other
+radar 2 min: 760 blip sweeps
+spectrum: bars reach 8 rows, 6995 peak-hold pixels seen over 100 s
+ecg: QRS spike spans rows 0-7, trail fades
+sprites: 8 sprites, 21 frames, 16 bytes/frame in PROGMEM, all non-empty, ok
+sprites: cycles through every sprite (4 s each)
+daynight 00:00 Bogota (midnight)  sun 0 moon 1 sky(0,2)=000019
+daynight 06:00 Bogota (sunrise)   sun 1 moon 0 sky(0,2)=D23200
+daynight 12:00 Bogota (noon)      sun 1 moon 0 sky(0,2)=0078FF
+daynight 18:00 Bogota (sunset)    sun 0 moon 1 sky(0,2)=DC2800
+daynight with no time: 48 s demo day shows sun 1, moon 1, orange-sky frames 129
+color stats, batch 2 (all frames, default layout):
+  invaders   lit  17.2%  avg sat(lit) 255.0  near-white 0.000%  washed 0.000%
+  flappy     lit  15.7%  avg sat(lit) 255.0  near-white 0.000%  washed 0.000%
+  pacman     lit  58.3%  avg sat(lit) 255.0  near-white 0.000%  washed 0.000%
+  langton    lit  45.4%  avg sat(lit) 255.0  near-white 0.000%  washed 0.000%
+  ripples    lit 100.0%  avg sat(lit) 255.0  near-white 0.000%  washed 0.000%
+  fireflies  lit  19.4%  avg sat(lit) 255.0  near-white 0.000%  washed 0.000%
+  kaleido    lit  67.8%  avg sat(lit) 255.0  near-white 0.000%  washed 0.000%
+  radar      lit  28.2%  avg sat(lit) 255.0  near-white 0.000%  washed 0.000%
+  spectrum   lit  76.1%  avg sat(lit) 255.0  near-white 0.000%  washed 0.000%
+  vortex     lit 100.0%  avg sat(lit) 255.0  near-white 0.000%  washed 0.000%
+  lava       lit 100.0%  avg sat(lit) 251.5  near-white 0.000%  washed 0.000%
+  ecg        lit  29.1%  avg sat(lit) 255.0  near-white 0.000%  washed 0.000%
+  sprites    lit  52.0%  avg sat(lit) 224.2  near-white 0.000%  washed 0.000%
+  daynight   lit 100.0%  avg sat(lit) 255.0  near-white 0.000%  washed 0.000%
+color stats (all frames, default layout):
+  plasma     lit 100.0%  avg sat(lit) 255.0  near-white 0.000%  washed 0.000%
+  fireworks  lit  31.9%  avg sat(lit) 255.0  near-white 0.000%  washed 0.000%
+  sand       lit  39.3%  avg sat(lit) 255.0  near-white 0.000%  washed 0.000%
+  pong       lit  17.3%  avg sat(lit) 255.0  near-white 0.000%  washed 0.000%
+  breakout   lit  16.5%  avg sat(lit) 255.0  near-white 0.000%  washed 0.000%
+  tetris     lit  18.1%  avg sat(lit) 255.0  near-white 0.000%  washed 0.000%
+  maze       lit  71.6%  avg sat(lit) 255.0  near-white 0.000%  washed 0.000%
+  clock      lit  62.5%  avg sat(lit) 255.0  near-white 0.000%  washed 0.000%
+  life       lit  25.9%  avg sat(lit) 255.0  near-white 0.000%  washed 0.000%
+  fire       lit  99.9%  avg sat(lit) 255.0  near-white 0.000%  washed 0.000%
+  solana     lit 100.0%  avg sat(lit) 255.0  near-white 0.000%  washed 0.000%
+  rain       lit  41.8%  avg sat(lit) 246.2  near-white 0.000%  washed 0.000%
+  snake      lit  59.5%  avg sat(lit) 253.4  near-white 0.000%  washed 0.000%
+  rainbow    lit 100.0%  avg sat(lit) 255.0  near-white 0.000%  washed 0.000%
+panel.v1 codec: golden bytes identical, 204/3084-byte frames, 6 rejection cases, validateModeParams parity (11 cases), allowlist, URLs, backoff 1..60 s +-20%: ok
+remote mode: gradient frame is a permutation of the LEDs in all 32 layout combos, (0,0) lands top-left on the default panel, shadow = frame: ok
+shadow buffer: 39 modes x 2 rotations, 14196 frames, intended colors == LEDs: ok
+  hello: 576 bytes
+session smoke: hello, no commands before hello_ack, frames -> remote + coalesced ack, text/rainbow, blank -> dark + persisted + nack killed, resume -> idle, config cap, hb: ok
+session faults: bad_grid, bad_mode (calibrate/unknown/games/clock), bad_params (text, brightness, color type), bad_frame (truncated, seq=lastSeq), bad_version, stale_seq, stale frame dropped, unknown_type, bad_json, unknown fields ignored: ok
+silence watchdog: future-stamped activity and the 2^32 millis wrap do not close the link; real silence does: ok
+session timers: durationMs fallback, hold, 20 s fail-safe (once, local choice sticks), idle params, bad idle -> demo, 45 s silence watchdog: ok
+session reconnect: hello re-sent, lastSeq reset on hello_ack, 401 -> 60 s, then 1 s backoff: ok
+kill persistence: dark at boot, survives fail-safe, hb.killed=true, hello_ack.killed=false clears: ok
+managed policy: on after hello_ack, managed=0 releases until reconnect: ok
+FRAME_REPORT: 20 reports in 4 s at reportFps=5 (LOCAL flag, intended colors), none while streaming: ok
+  soak: last ack 6000, seq 6000, drops +0
+soak: 6000 frames @10 fps (10 min sim), last ack seq 6000 of 6000, drops 0, 2401 acks (<= 4/s): ok
+-- show mode --
+rng: bit-identical to glibc rand() for 9 seeds x 3000 values; random() routes to it: ok
+  built-in social: 18 steps, 848 bytes of 3000
+  built-in full: 16 steps, 749 bytes of 3000
+show JSON: 33 invalid scripts rejected with a reason (and never stored), valid ones accepted, stored minified,
+  reset to built-in works, built-ins within 3000 bytes, edited text plays: ok
+show determinism: social 1817 frames (digest 32a60c6a), full 5510 frames (digest 6f2207a9):
+  3 takes each (clean, after scrambling every mode + a dirty palette/text with a jittery loop, after
+  another scramble) have identical hashes for every frame and identical step timelines: ok
+  timeline social (start s, length s, step):
+     1    0.000    2.013  off
+     2    2.013    4.983  text
+     3    6.996    2.508  rainbow
+     4    9.504    3.003  rain
+     5   12.507    2.508  fire
+     6   15.015    2.970  plasma
+     7   17.985    3.630  snake
+     8   21.615    4.521  breakout  (ended by its event)
+     9   26.136    3.234  tetris  (ended by its event)
+    10   29.370    3.003  kaleido
+    11   32.373    3.003  vortex
+    12   35.376    3.003  radar
+    13   38.379    3.003  solana
+    14   41.382    2.475  ecg
+    15   43.857    3.003  heart
+    16   46.860    7.623  fireworks
+    17   54.483    3.993  text
+    18   58.476    1.485  off
+    total 59.961 s = 1817 frames
+  social: 59.961 s total (target 60 +-0.5); snake ate 17 apples, breakout cleared the wall in 4.5 s, tetris cleared 2 line(s) then topped out
+  timeline full (start s, length s, step):
+     1    0.000    2.013  off
+     2    2.013    8.976  text
+     3   10.989    6.006  rainbow
+     4   16.995    5.016  rain
+     5   22.011    2.475  fire
+     6   24.486    4.521  heart
+     7   29.007    3.498  solana
+     8   32.505    4.983  plasma
+     9   37.488    6.006  fireworks
+    10   43.494    8.514  sand
+    11   52.008   17.985  snake
+    12   69.993   40.491  breakout  (ended by its event)
+    13  110.484   48.345  tetris  (ended by its event)
+    14  158.829   15.015  text
+    15  173.844    5.973  fireworks
+    16  179.817    2.013  off
+    total 181.830 s = 5510 frames
+  full: 181.830 s (3:01.8) with plasma and a fireworks finale; breakout cleared in 39.5 s, tetris failed after 47.3 s
+show timelines: both scripts start with a 2 s dark lead-in, end dark, steps are contiguous, games hit their events,
+  built-in est values match the measured lengths: ok
+show crossfade: each of the 18 social steps renders frame-identically when played alone (own seed + reset);
+  8-frame (264 ms) blends into 15 steps verified pixel-exact, 3 cuts (into/out of off, and the lead-in): ok
+show settings: palette/text borrowed and restored on end, stop and mode switch; saves suspended while running; dark after the end/stop in show mode (no demo); show is demo-ineligible: ok
+BOOT button: held through boot ignored, bounce and 20 ms glitches filtered, short = 1 SHORT on release,
+  hold >= 1 s = 1 LONG (none on release), 950 ms is still short, millis() wrap safe: ok
+show + remote: frames dropped and counted (link alive, hb says "show"), mode commands nacked bad_mode "busy: show running",
+  config applied, 20 s fail-safe and reconnect do not interrupt, blank (kill) ends the show: ok
+show mode registry: present, not in the demo rotation, draws cold, leaves cleanly: ok
+show tests: ok
+ALL TESTS PASSED

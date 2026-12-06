@@ -1,0 +1,8 @@
+# When the editor opens firmware/ as the workspace, look in the repo root
+# for compile_commands.json (produced by `just compiledb`). Do not place a
+# symlink in this folder: arduino-cli would treat it as a sketch file.
+CompileFlags:
+  CompilationDatabase: ..
+Diagnostics:
+  UnusedIncludes: Strict
+  MissingIncludes: None

@@ -1,0 +1,5 @@
+# tests/ is the native (host) sim, not part of the ESP32 build, so it is not in
+# the root compile_commands.json. Use tests/compile_flags.txt instead (written
+# by `just compiledb`: host C++17, tests/stubs, ArduinoJson).
+CompileFlags:
+  CompilationDatabase: .

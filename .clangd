@@ -1,0 +1,35 @@
+# clangd config for the ESP32-S3 Arduino firmware.
+# compile_commands.json is produced by `just compiledb` and gitignored
+# (it contains machine-absolute paths). It lives at the repo root only —
+# do not put a symlink inside firmware/, or arduino-cli treats it as a
+# sketch file and the compile breaks after the build dir is cleaned.
+# firmware/.clangd points CompilationDatabase at the parent folder.
+#
+# The filtered database retargets clang++ to i686 (32-bit, so ESP-IDF
+# headers parse) and drops gcc-only flags. Keep the Remove list as a
+# fallback if an unfiltered db is used.
+CompileFlags:
+  CompilationDatabase: .
+  Add:
+    - -Wno-unknown-warning-option
+    - -Wno-unknown-argument
+  Remove:
+    - -mlongcalls
+    - -mtext-section-literals
+    - -mdisable-hardware-atomics
+    - -mno-target-align
+    - -fstrict-volatile-bitfields
+    - -fno-tree-switch-conversion
+    - -fzero-init-padding-bits=*
+    - -mfix-esp32-psram-cache-issue
+    - -mfix-esp32-psram-cache-strategy=*
+    - -fno-widen-mul
+    - -fno-jump-tables
+    - -Wno-error=maybe-uninitialized
+  QueryDriver:
+    - "**/xtensa-esp32s3-elf-g++*"
+    - "**/xtensa-esp32s3-elf-gcc*"
+    - "**/riscv32-esp-elf-g++*"
+Diagnostics:
+  UnusedIncludes: Strict
+  MissingIncludes: None

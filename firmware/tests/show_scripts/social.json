@@ -1,0 +1,20 @@
+{"seed":2026,"steps":[
+{"m":"off","ms":2000,"label":"Get ready"},
+{"m":"text","ms":5000,"text":"Hello friends!","speed":50,"colors":["00e5ff"],"label":"Hook"},
+{"m":"rainbow","ms":2500},
+{"m":"rain","ms":3000},
+{"m":"fire","ms":2500},
+{"m":"plasma","ms":3000},
+{"m":"snake","ms":3600,"preset":10,"turbo":5,"seed":5,"label":"Snake"},
+{"m":"breakout","ms":9000,"preset":8,"turbo":4,"seed":7,"until":"cleared","hold":1000,"est":4521,"label":"Breakout"},
+{"m":"tetris","ms":9000,"preset":5,"turbo":3,"seed":10,"until":"gameover","hold":1200,"est":3234,"label":"Tetris"},
+{"m":"kaleido","ms":3000},
+{"m":"vortex","ms":3000},
+{"m":"radar","ms":3000},
+{"m":"solana","ms":3000},
+{"m":"ecg","ms":2500},
+{"m":"heart","ms":3000},
+{"m":"fireworks","ms":7600},
+{"m":"text","ms":4000,"text":"Hello friends!","speed":40,"colors":["ff3d9a"],"label":"Outro"},
+{"m":"off","ms":1500}
+]}

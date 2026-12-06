@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RGB Pixel Panel backend</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0 auto;max-width:960px;padding:16px;font:15px system-ui,sans-serif;background:#0d1117;color:#e6edf3}
+h1{font-size:1.2rem;margin:0 0 4px}.sub{color:#8b949e;margin:0 0 14px;font-size:.9rem}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.card{background:#161b22;border-radius:14px;padding:14px}
+h2{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:#8b949e;margin:0 0 10px}
+.pvsw{float:right;text-transform:none;letter-spacing:0;font-weight:400;font-size:.72rem}
+.pvsw button{padding:3px 8px;border:0;border-radius:7px;background:#21262d;color:inherit;font:inherit;cursor:pointer}
+.pvsw button.on{background:#1a7f37;font-weight:600}
+canvas{display:block;width:100%;max-width:320px;aspect-ratio:1;margin:0 auto;background:#0b0d10;border-radius:12px;touch-action:none}
+#ed{cursor:crosshair}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+button{padding:9px 12px;border:0;border-radius:9px;background:#21262d;color:inherit;font:inherit;cursor:pointer}
+button:hover{background:#30363d}button.on{background:#1f6feb}button.warn{background:#8b1d1d}button.ok{background:#1a7f37}
+input[type=text],input[type=number]{padding:8px 10px;border-radius:9px;border:1px solid #30363d;background:#0d1117;color:inherit;font:inherit}
+input[type=text]{flex:1;min-width:120px}input[type=number]{width:70px}
+input[type=color]{width:44px;height:38px;border:0;background:none;padding:0}
+.sw{width:28px;height:28px;border-radius:50%;border:2px solid #0d1117;padding:0}
+.small{font-size:.82rem;color:#8b949e}
+#st b{color:#e6edf3}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;background:#8b949e}
+#log{height:220px;overflow:auto;background:#0d1117;border-radius:9px;padding:8px;font:12px ui-monospace,monospace;white-space:pre-wrap;color:#9da7b3}
+</style></head><body>
+<h1>RGB Pixel Panel backend</h1>
+<p class="sub">LAN control server speaking <code>panel.v1</code>. Anyone on this network can control the panel (no login).</p>
+<div class="cols">
+<div class="card"><h2>Live preview <span id="src"></span>
+<span class="pvsw"><button type="button" id="pvdiff">Diffuser</button><button type="button" id="pvraw">Raw LEDs</button></span></h2>
+<canvas id="pv" width="320" height="320"></canvas>
+<div class="small" style="margin-top:8px">As it looks through the printed diffuser, at the current brightness. What the backend sent, or what the device reports (FRAME_REPORT) while a local mode runs.</div></div>
+<div class="card"><h2>Paint (<span id="gsz">8x8</span>)</h2><canvas id="ed" width="320" height="320"></canvas>
+<div class="row"><input type="color" id="pick" value="#14f195"><span id="pal"></span></div>
+<div class="row"><button id="fill">Fill</button><button id="clear">Clear</button><label class="small"><input type="checkbox" id="live" checked> send while painting</label><button id="send">Send</button></div>
+<div class="small" style="margin-top:6px">Click or drag to paint, right-click (or Erase) to erase.</div></div>
+<div class="card"><h2>Animations (15 fps)</h2>
+<div class="row"><button data-anim="gradient">Scrolling gradient</button><button data-anim="bounce">Bouncing pixel</button><button data-anim="stop">Stop</button></div>
+<h2 style="margin-top:16px">Modes (remote allowlist)</h2><div class="row" id="modes"></div>
+<div class="row"><input type="text" id="txt" maxlength="32" placeholder="Text (ASCII, max 32)"><button id="sendTxt">Show text</button></div>
+<div class="row"><span class="small">Brightness</span><input type="number" id="br" min="0" max="80" value="20"><button id="sendBr">Set (solid)</button></div>
+<h2 style="margin-top:16px">Safety</h2>
+<div class="row"><button class="warn" id="kill">Kill (blank)</button><button class="ok" id="resume">Resume</button></div>
+<div class="row"><span class="small">Cap</span><input type="number" id="cap" min="0" max="255"><span class="small">Reports/s</span><input type="number" id="rfps" min="0" max="10"><button id="cfg">Send config</button></div></div>
+<div class="card"><h2>Device</h2><div id="st" class="small">Connecting...</div>
+<h2 style="margin-top:14px">Log</h2><div id="log"></div></div>
+</div>
+<script src="/diffuser.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let W=8,H=8,paint=new Uint8Array(W*H*3),st={},ws,color=[0x14,0xf1,0x95],erasing=false,down=false,sendT=null;
+const PAL=['ff0000','ff7a00','ffd400','14f195','00c8ff','2040ff','9945ff','ff2a8a','000000'];
+$('pal').innerHTML=PAL.map(c=>`<button class="sw" data-c="${c}" style="background:#${c}" title="#${c}"></button>`).join('');
+const hex=c=>[0,2,4].map(i=>parseInt(c.substr(i,2),16));
+const b64=u=>{let s='';for(const b of u)s+=String.fromCharCode(b);return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const bri=()=> (st.hb&&st.hb.brightness!=null)?st.hb.brightness:(+$('br').value||20);
+function dots(cv,rgb,w,h){Diffuser.draw(cv,{w,h,rgb},{brightness:bri()})}
+const drawEd=()=>dots($('ed'),paint,W,H);
+const redrawAll=()=>{drawEd();if(lastPv)dots($('pv'),lastPv.rgb,lastPv.w,lastPv.h)};
+let lastPv=null;
+const syncPv=()=>{['pvdiff','pvraw'].forEach(id=>$(id).classList.toggle('on',(id==='pvraw'?'raw':'diffuser')===Diffuser.view()))};
+$('pvdiff').onclick=()=>{Diffuser.setView('diffuser');syncPv();redrawAll()};
+$('pvraw').onclick=()=>{Diffuser.setView('raw');syncPv();redrawAll()};
+syncPv();addEventListener('resize',redrawAll);
+const send=m=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(m))};
+const sendPaint=()=>{sendT=null;send({type:'paint',b64:b64(paint)})};
+const queuePaint=()=>{if($('live').checked&&!sendT)sendT=setTimeout(sendPaint,80)};  // <= ~12 fps while dragging
+function cell(e){const c=Diffuser.hit($('ed'),e.clientX,e.clientY,W,H);return c?[c.x,c.y]:null}
+function dab(e){const c=cell(e);if(!c)return;const i=(c[1]*W+c[0])*3,v=erasing?[0,0,0]:color;if(paint[i]===v[0]&&paint[i+1]===v[1]&&paint[i+2]===v[2])return;paint.set(v,i);drawEd();queuePaint()}
+$('ed').addEventListener('pointerdown',e=>{down=true;erasing=e.button===2;$('ed').setPointerCapture(e.pointerId);dab(e)});
+$('ed').addEventListener('pointermove',e=>{if(down)dab(e)});
+$('ed').addEventListener('pointerup',()=>{down=false});
+$('ed').addEventListener('contextmenu',e=>e.preventDefault());
+$('pick').oninput=e=>{color=hex(e.target.value.slice(1))};
+$('pal').onclick=e=>{const c=e.target.dataset.c;if(c){color=hex(c);$('pick').value='#'+c}};
+$('fill').onclick=()=>{for(let i=0;i<W*H;i++)paint.set(color,i*3);drawEd();sendPaint()};
+$('clear').onclick=()=>{paint.fill(0);drawEd();sendPaint()};
+$('send').onclick=sendPaint;
+document.querySelectorAll('[data-anim]').forEach(b=>b.onclick=()=>send({type:'anim',name:b.dataset.anim}));
+$('sendTxt').onclick=()=>send({type:'mode',key:'text',params:{text:$('txt').value.replace(/[^\x20-\x7e]/g,'').slice(0,32),colors:[$('pick').value.slice(1)]}});
+$('txt').onkeydown=e=>{if(e.key==='Enter')$('sendTxt').click()};
+$('sendBr').onclick=()=>send({type:'mode',key:'solid',params:{brightness:+$('br').value,colors:[$('pick').value.slice(1)]}});
+$('kill').onclick=()=>send({type:'blank'});
+$('resume').onclick=()=>send({type:'resume'});
+$('cfg').onclick=()=>send({type:'config',brightnessCap:+$('cap').value,reportFps:+$('rfps').value});
+function showStatus(s){st=s;const d=s.device,hb=s.hb||{};if(lastPv||paint)redrawAll();
+ if(s.grid&&(s.grid.w!==W||s.grid.h!==H)){W=s.grid.w;H=s.grid.h;paint=new Uint8Array(W*H*3);drawEd()}
+ $('gsz').textContent=W+'x'+H;
+ $('modes').innerHTML=(s.remoteModes||[]).map(k=>`<button data-mode="${esc(k)}">${esc(k)}</button>`).join('');
+ document.querySelectorAll('[data-anim]').forEach(b=>b.classList.toggle('on',b.dataset.anim===s.anim));
+ if(document.activeElement!==$('cap'))$('cap').value=s.brightnessCap;if(document.activeElement!==$('rfps'))$('rfps').value=s.reportFps;
+ if(d)$('br').max=Math.min(s.brightnessCap,d.maxBrightness);
+ $('st').innerHTML=`<span class="dot" style="background:${s.connected?'#3fb950':'#f85149'}"></span><b>${s.connected?'Connected':'No device'}</b>`+
+  (d?`<br>id <b>${esc(d.id)}</b> · fw ${esc(d.fw)} · grid ${d.grid.w}x${d.grid.h} · max brightness ${d.maxBrightness}<br>boot ${esc(d.boot&&d.boot.reason)}`:'<br>Point the board at ws://&lt;this-computer-ip&gt;:'+location.port+'/v1/device')+
+  `<br>killed <b>${s.killed}</b> · cap ${s.brightnessCap} · reports/s ${s.reportFps}`+
+  `<br>seq sent ${s.seq} · last ack ${s.lastAck}${s.lastNack?` · last nack ${s.lastNack.seq} <b>${esc(s.lastNack.code)}</b>`:''}`+
+  `<br>frames sent ${s.framesSent} · reports ${s.reports} · connections ${s.connections}`+
+  (hb.up!==undefined?`<br>hb ${s.hbAgoS}s ago: mode <b>${esc(hb.mode)}</b>, up ${hb.up}s, rssi ${hb.rssi}, heap ${hb.heap}, ~${hb.ma} mA, brightness ${hb.brightness}${hb.killed?' (killed)':''}`:'')}
+document.addEventListener('click',e=>{const k=e.target.dataset&&e.target.dataset.mode;if(k)send({type:'mode',key:k})});
+function addLog(l){const el=$('log'),stick=el.scrollTop+el.clientHeight>=el.scrollHeight-4;el.textContent+=l+'\n';if(el.textContent.length>40000)el.textContent=el.textContent.slice(-30000);if(stick)el.scrollTop=el.scrollHeight}
+function connect(){ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ui');
+ ws.onmessage=e=>{const m=JSON.parse(e.data);
+  if(m.type==='status')showStatus(m);
+  else if(m.type==='frame'){lastPv={rgb:unb64(m.b64),w:m.w,h:m.h};dots($('pv'),lastPv.rgb,lastPv.w,lastPv.h);$('src').textContent=m.source==='none'?'':'('+(m.source==='device'?'device report':'backend')+')'}
+  else if(m.type==='canvas'&&m.w===W&&m.h===H){paint=unb64(m.b64);drawEd()}
+  else if(m.type==='log')addLog(m.line)};
+ ws.onclose=()=>{$('st').textContent='Backend connection lost, retrying...';setTimeout(connect,1500)}}
+drawEd();dots($('pv'),new Uint8Array(W*H*3),W,H);connect();
+</script></body></html>

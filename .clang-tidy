@@ -1,0 +1,52 @@
+# Embedded Arduino C++: catch real bugs, skip noisy style and Arduino
+# transitive-include noise. Unused includes are flagged in the editor via
+# clangd Diagnostics.UnusedIncludes (see .clangd).
+Checks: >-
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-signed-bitwise,
+  -bugprone-throwing-static-initialization,
+  -bugprone-implicit-widening-of-multiplication-result,
+  -bugprone-integer-division,
+  -bugprone-narrowing-conversions,
+  -bugprone-signed-char-misuse,
+  performance-*,
+  -performance-avoid-endl,
+  -performance-no-int-to-ptr,
+  -performance-enum-size,
+  readability-inconsistent-declaration-parameter-name,
+  misc-unused-using-decls,
+  modernize-use-equals-default,
+  modernize-use-equals-delete,
+  modernize-use-nullptr,
+  modernize-use-override
+# Disabled as too noisy or a mass style rewrite on this tree:
+#   misc-include-cleaner (hundreds of "add a direct include" hits from Arduino.h)
+#   readability-math-missing-parentheses
+#   readability-static-accessed-through-instance
+#   readability-use-std-min-max
+#   readability-avoid-return-with-void-value
+#   readability-avoid-nested-conditional-operator
+#   readability-named-parameter
+#   readability-use-anyofallof
+#   modernize-deprecated-headers (math.h vs cmath, etc.)
+#   readability-braces-around-statements
+#   readability-convert-member-functions-to-static
+#   readability-else-after-return
+#   readability-function-cognitive-complexity
+#   readability-function-size
+#   readability-identifier-length
+#   readability-implicit-bool-conversion
+#   readability-isolate-declaration
+#   readability-magic-numbers
+#   readability-redundant-access-specifiers
+#   readability-simplify-boolean-expr
+#   readability-uppercase-literal-suffix
+#   readability-trailing-return-type (if enabled by readability-*)
+WarningsAsErrors: ''
+HeaderFilterRegex: 'firmware/(src/.*|firmware\.ino)$'
+ExcludeHeaderFilterRegex: '(ArduinoJson|Adafruit_NeoPixel|WebSockets|cores/esp32|esp32/tools)'
+CheckOptions:
+  - key: readability-identifier-naming.IgnoredRegexp
+    value: '^[A-Z0-9_]+$'
