@@ -4,9 +4,7 @@ A parametric OpenSCAD case and back plate for a WS2812-style 5050 matrix. Defaul
 
 The model is a one-piece two-colour print (white face + black grid) plus a separate back plate.
 
-Source: [`rgb-pixel-panel.scad`](rgb-pixel-panel.scad). Default 8×8 exports are in [`8x8/`](8x8/) and 8×16 exports (for two 8×8 boards side-by-side) are in [`8x16/`](8x16/).
-
-For the flat back plate, print [the standalone STL](8x8/rgb-pixel-panel-8x8_backplate.stl). The bundled two-colour 3MF and Creality Cloud listing were prepared with the original raised back plate.
+Source: [`rgb-pixel-panel.scad`](rgb-pixel-panel.scad). Exports are in [`8x8/`](8x8/), [`8x16/`](8x16/) (two 8×8 boards side-by-side), and [`8x24/`](8x24/) (three 8×8 boards side-by-side).
 
 The 8×8 print files are also on Creality Cloud: [RGB Pixel Panel 8x8](https://www.crealitycloud.com/model-detail/rgb-pixel-panel-8x8-led-matrix-diffuser).
 
@@ -53,22 +51,29 @@ The default 8×8 print is 90.4×90.4 mm (`pcb_size + 2*pcb_clearance + 2*frame_b
 
 The 8×16 print in [`8x16/`](8x16/) holds two 79.9×79.9 mm 8×8 boards side-by-side (`159.8×79.9 mm` combined PCB, `170.3×90.4×9.2 mm` face + grid, `170.3×90.4×1.6 mm` flat back plate). The wall along the centre seam stays full-height so both abutting board edges sit flat, a single `151.8×34.0 mm` enclosed wire window exposes both pad rows plus the `DOUT→DIN` jumper between boards, and 6× M3×8 socket caps (4 corners + 2 long-edge midpoints) clamp the back plate.
 
-## Exporting other sizes (including 8×16 and 16×16)
+The 8×24 print in [`8x24/`](8x24/) holds three 79.9×79.9 mm 8×8 boards side-by-side (`239.7×79.9 mm` combined PCB, `250.2×90.4×9.2 mm` face + grid, `250.2×90.4×1.6 mm` flat back plate). Both tile seam walls stay full-height, a `231.7×34.0 mm` enclosed wire window exposes all three pad rows and inter-board jumpers, and 8× M3×8 socket caps (4 along each long edge) clamp the back plate.
 
-Set `cols` and `rows`, and either set `tiles_x`/`tiles_y` (for tiled 8×8 boards) or set `pcb_size` / `pcb_size_x` / `pcb_size_y` to the board you actually have. Leave `pitch` at 10 mm unless your LEDs are on a different grid. Both 8×16 (`170.3×90.4 mm`) and 16×16 (`~170.5 mm` square at 10 mm pitch) fit a 260 mm bed.
+## Exporting other sizes (including 8×16, 8×24, and 16×16)
+
+Set `cols` and `rows`, and either set `tiles_x`/`tiles_y` (for tiled 8×8 boards) or set `pcb_size` / `pcb_size_x` / `pcb_size_y` to the board you actually have. Leave `pitch` at 10 mm unless your LEDs are on a different grid. 8×16 (`170.3×90.4 mm`), 8×24 (`250.2×90.4 mm`), and 16×16 (`~170.5 mm` square at 10 mm pitch) all fit a 260 mm bed.
 
 Export three STLs that share the same coordinate frame. Colour change is at `z = diffuser_thickness`.
 
 ```sh
 # Default 8x8
-openscad -o 8x8/rgb-pixel-panel-8x8_face_white.stl -D 'part="face"' rgb-pixel-panel.scad
-openscad -o 8x8/rgb-pixel-panel-8x8_grid_black.stl -D 'part="grid"' rgb-pixel-panel.scad
-openscad -o 8x8/rgb-pixel-panel-8x8_backplate.stl  -D 'part="backplate"' rgb-pixel-panel.scad
+openscad --export-format binstl -o 8x8/rgb-pixel-panel-8x8_face_white.stl -D 'part="face"' rgb-pixel-panel.scad
+openscad --export-format binstl -o 8x8/rgb-pixel-panel-8x8_grid_black.stl -D 'part="grid"' rgb-pixel-panel.scad
+openscad --export-format binstl -o 8x8/rgb-pixel-panel-8x8_backplate.stl  -D 'part="backplate"' rgb-pixel-panel.scad
 
 # 8x16 (two 8x8 boards side-by-side, 6x M3)
 openscad --export-format binstl -o 8x16/rgb-pixel-panel-8x16_face_white.stl -D 'part="face"' -D 'cols=16' -D 'rows=8' -D 'tiles_x=2' -D 'tiles_y=1' -D 'mount_holes_x=3' -D 'mount_holes_y=2' rgb-pixel-panel.scad
 openscad --export-format binstl -o 8x16/rgb-pixel-panel-8x16_grid_black.stl -D 'part="grid"' -D 'cols=16' -D 'rows=8' -D 'tiles_x=2' -D 'tiles_y=1' -D 'mount_holes_x=3' -D 'mount_holes_y=2' rgb-pixel-panel.scad
 openscad --export-format binstl -o 8x16/rgb-pixel-panel-8x16_backplate.stl  -D 'part="backplate"' -D 'cols=16' -D 'rows=8' -D 'tiles_x=2' -D 'tiles_y=1' -D 'mount_holes_x=3' -D 'mount_holes_y=2' rgb-pixel-panel.scad
+
+# 8x24 (three 8x8 boards side-by-side, 8x M3)
+openscad --export-format binstl -o 8x24/rgb-pixel-panel-8x24_face_white.stl -D 'part="face"' -D 'cols=24' -D 'rows=8' -D 'tiles_x=3' -D 'tiles_y=1' -D 'mount_holes_x=4' -D 'mount_holes_y=2' rgb-pixel-panel.scad
+openscad --export-format binstl -o 8x24/rgb-pixel-panel-8x24_grid_black.stl -D 'part="grid"' -D 'cols=24' -D 'rows=8' -D 'tiles_x=3' -D 'tiles_y=1' -D 'mount_holes_x=4' -D 'mount_holes_y=2' rgb-pixel-panel.scad
+openscad --export-format binstl -o 8x24/rgb-pixel-panel-8x24_backplate.stl  -D 'part="backplate"' -D 'cols=24' -D 'rows=8' -D 'tiles_x=3' -D 'tiles_y=1' -D 'mount_holes_x=4' -D 'mount_holes_y=2' rgb-pixel-panel.scad
 ```
 
 `part="body"` is face+grid together, for a preview. `part="assembly"` and `part="section"` are preview-only.
@@ -105,7 +110,7 @@ If the PCB rattles, raise `plate_shim` a little to introduce a shallow boss, or 
 
 ## License
 
-The panel hardware in this folder (the OpenSCAD source, the 8×8 STLs/3MF, and the SuperMini clamp) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The modified SuperMini case STL in [`esp32-s3-supermini/`](esp32-s3-supermini/README.md) is redistributed under BSD-3-Clause (Copyright 2025, Jeroen van Grondelle).
+The panel hardware in this folder (the OpenSCAD source, the panel STLs/3MFs, and the SuperMini clamp) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The modified SuperMini case STL in [`esp32-s3-supermini/`](esp32-s3-supermini/README.md) is redistributed under BSD-3-Clause (Copyright 2025, Jeroen van Grondelle).
 
 It is a new OpenSCAD model, not a verbatim copy, inspired by [Customisable LED matrix diffuser grid](https://www.thingiverse.com/thing:4973163) by htcam (Thingiverse thing:4973163).
 

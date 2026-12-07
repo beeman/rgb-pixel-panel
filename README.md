@@ -19,7 +19,8 @@ rgb-pixel-panel/
   hardware/                 OpenSCAD model and print files
     rgb-pixel-panel.scad    parametric case + back plate
     8x8/                    STLs and a 2-colour 3MF for the default 8×8 board
-    8x16/                   STLs for two 8×8 boards side-by-side (6× M3)
+    8x16/                   STLs and a 2-colour 3MF for two 8×8 boards side-by-side (6× M3)
+    8x24/                   STLs and a 2-colour 3MF for three 8×8 boards side-by-side (8× M3)
     esp32-s3-supermini/     ESP32-S3 SuperMini case and glue-on snap-in clamp
     README.md               parameters, print, and assembly notes
   firmware/                 ESP32-S3 Arduino firmware (web UI, 39 modes, demo/show)
