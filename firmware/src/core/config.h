@@ -10,7 +10,7 @@ constexpr const char *FW_VERSION = "1.3.0";
 #define PANEL_DATA_PIN 4
 #endif
 constexpr uint8_t DATA_PIN =
-    PANEL_DATA_PIN; // Matrix DIN (yd-s3: GPIO4, esp32-s3-supermini: GPIO13).
+    PANEL_DATA_PIN; // Matrix DIN (esp32-s3-n16r8: GPIO4, esp32-s3-supermini: GPIO13).
 // Logical picture size. The layout code, the remote frame protocol, /api/frame
 // and the page preview all follow these; the built-in modes' art (fonts,
 // sprites, mazes) is drawn for 8x8. Max 255x255 (frames carry 1-byte sizes).

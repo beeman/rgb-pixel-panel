@@ -14,7 +14,7 @@
 ## Wiring
 | Panel wire | ESP32-S3 pin | Notes |
 |---|---|---|
-| DIN (data in) | GPIO4 (`yd-s3`) / GPIO13 (`esp32-s3-supermini`) | 3.3 V data; if it flickers, add a 330 ohm resistor in series or a 74AHCT125 |
+| DIN (data in) | GPIO4 (`esp32-s3-n16r8`) / GPIO13 (`esp32-s3-supermini`) | 3.3 V data; if it flickers, add a 330 ohm resistor in series or a 74AHCT125 |
 | 5V | 5V | needs the IN-OUT solder jumper bridged, else the 5V pin is input-only |
 | 5V (testing only) | 3V3 | works at low brightness, colors a bit dim/bluish |
 | GND | GND | always share ground |

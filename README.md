@@ -40,7 +40,7 @@ rgb-pixel-panel/
 
 | Panel pad | ESP32-S3 pin |
 |---|---|
-| DIN | GPIO4 (`yd-s3`) / GPIO13 (`esp32-s3-supermini`) |
+| DIN | GPIO4 (`esp32-s3-n16r8`) / GPIO13 (`esp32-s3-supermini`) |
 | 5V | 5V |
 | GND | GND |
 
@@ -50,14 +50,14 @@ Use the DIN/GND/5V pads on the input side of the panel; DOUT is for chaining. Po
 
 The repo has a [`justfile`](justfile): run `just` to list recipes, e.g. `just deps`, `just secrets`, `just flash`, `just monitor`, `just state`, `just mode fire`. The manual steps are below.
 
-The default target is `yd-s3` for the YD-ESP32-S3 N16R8 (16 MB flash, 8 MB octal PSRAM). For the ESP32-S3 SuperMini with the ESP32-S3FH4R2 (4 MB flash, 2 MB quad PSRAM), select `board=esp32-s3-supermini`:
+The default target is `esp32-s3-n16r8` for the YD-ESP32-S3 N16R8 (16 MB flash, 8 MB octal PSRAM). For the ESP32-S3 SuperMini with the ESP32-S3FH4R2 (4 MB flash, 2 MB quad PSRAM), select `board=esp32-s3-supermini`:
 
 ```sh
 just board=esp32-s3-supermini build
 just board=esp32-s3-supermini flash /dev/cu.usbmodemXXXX
 ```
 
-The `yd-s3` target uses GPIO4 for DIN and `esp32-s3-supermini` uses GPIO13; they build into separate directories. The SuperMini flash recipe uses native USB reset at 115200 baud. Rotation is saved on each controller. Set it to 270° in the web UI if that matches how your matrix is mounted. If both controllers are connected, pass the intended serial port when flashing. If both are on Wi-Fi, use the IP from each board's serial log for testing so the shared mDNS name doesn't select the other panel.
+The `esp32-s3-n16r8` target uses GPIO4 for DIN and `esp32-s3-supermini` uses GPIO13; they build into separate directories. The SuperMini flash recipe uses native USB reset at 115200 baud. Rotation is saved on each controller. Set it to 270° in the web UI if that matches how your matrix is mounted. If both controllers are connected, pass the intended serial port when flashing. If both are on Wi-Fi, use the IP from each board's serial log for testing so the shared mDNS name doesn't select the other panel.
 
 Needs [arduino-cli](https://arduino.github.io/arduino-cli/), the esp32 core 3.x/4.x, and these libraries:
 

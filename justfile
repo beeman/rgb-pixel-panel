@@ -1,12 +1,12 @@
 # rgb-pixel-panel: run `just` to see all recipes.
 
-board := "yd-s3"
-fqbn := if board == "yd-s3" {
+board := "esp32-s3-n16r8"
+fqbn := if board == "esp32-s3-n16r8" {
     "esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,CDCOnBoot=cdc,PartitionScheme=app3M_fat9M_16MB,USBMode=hwcdc"
 } else if board == "esp32-s3-supermini" {
     "esp32:esp32:esp32s3:FlashSize=4M,PSRAM=enabled,CDCOnBoot=cdc,PartitionScheme=huge_app,USBMode=hwcdc"
 } else {
-    error("Unknown board '" + board + "'. Use yd-s3 or esp32-s3-supermini.")
+    error("Unknown board '" + board + "'. Use esp32-s3-n16r8 or esp32-s3-supermini.")
 }
 data_pin := if board == "esp32-s3-supermini" { "13" } else { "4" }
 fw := justfile_directory() / "firmware"
