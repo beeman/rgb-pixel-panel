@@ -3,11 +3,12 @@
 board := "yd-s3"
 fqbn := if board == "yd-s3" {
     "esp32:esp32:esp32s3:FlashSize=16M,PSRAM=opi,CDCOnBoot=cdc,PartitionScheme=app3M_fat9M_16MB,USBMode=hwcdc"
-} else if board == "s3-supermini" {
+} else if board == "esp32-s3-supermini" {
     "esp32:esp32:esp32s3:FlashSize=4M,PSRAM=enabled,CDCOnBoot=cdc,PartitionScheme=huge_app,USBMode=hwcdc"
 } else {
-    error("Unknown board '" + board + "'. Use yd-s3 or s3-supermini.")
+    error("Unknown board '" + board + "'. Use yd-s3 or esp32-s3-supermini.")
 }
+data_pin := if board == "esp32-s3-supermini" { "13" } else { "4" }
 fw := justfile_directory() / "firmware"
 build_root := "/tmp/rgb-pixel-panel-build"
 build_dir := build_root / board
@@ -33,7 +34,7 @@ secrets:
 # Compile the firmware
 build:
     @test -f {{fw}}/secrets.h || (echo "Missing firmware/secrets.h, run: just secrets" && exit 1)
-    arduino-cli compile --fqbn "{{fqbn}}" --build-path {{build_dir}} {{fw}}
+    arduino-cli compile --fqbn "{{fqbn}}" --build-property "compiler.cpp.extra_flags=-DPANEL_DATA_PIN={{data_pin}}" --build-path {{build_dir}} {{fw}}
 
 # List connected boards and serial ports
 ports:
@@ -47,7 +48,7 @@ flash port="": build
     if [ -z "$p" ]; then p=$(arduino-cli board list | awk '/usbmodem|usbserial/{print $1; exit}'); fi
     if [ -z "$p" ]; then echo "No board found, plug it in or pass a port"; exit 1; fi
     echo "Uploading {{board}} to $p"
-    if [ "{{board}}" = s3-supermini ]; then
+    if [ "{{board}}" = esp32-s3-supermini ]; then
         properties=$(arduino-cli compile --fqbn "{{fqbn}}" --build-path "{{build_dir}}" --show-properties "{{fw}}")
         tool_dir=$(sed -n 's/^runtime\.tools\.esptool_py\.path=//p' <<< "$properties")
         tool_cmd=$(sed -n 's/^tools\.esptool_py\.cmd=//p' <<< "$properties")
@@ -130,7 +131,7 @@ remote url:
 
 # Produce compile_commands.json for clangd (symlinked at the repo root) and tests/compile_flags.txt
 compiledb: secrets
-    arduino-cli compile --fqbn "{{fqbn}}" --only-compilation-database --build-path {{build_dir}} {{fw}}
+    arduino-cli compile --fqbn "{{fqbn}}" --build-property "compiler.cpp.extra_flags=-DPANEL_DATA_PIN={{data_pin}}" --only-compilation-database --build-path {{build_dir}} {{fw}}
     python3 "{{justfile_directory()}}/tools/filter-compile-db.py" {{build_dir}}/compile_commands.json {{build_dir}}/compile_commands.clang.json "{{fw}}"
     ln -sfn {{build_dir}}/compile_commands.clang.json "{{justfile_directory()}}/compile_commands.json"
     @echo "compile_commands.json -> {{build_dir}}/compile_commands.clang.json  (filtered for clangd)"

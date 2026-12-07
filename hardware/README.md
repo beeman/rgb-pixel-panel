@@ -93,7 +93,7 @@ If the PCB rattles, raise `plate_shim` a little to introduce a shallow boss, or 
 
 ## License
 
-The hardware in this folder (the OpenSCAD source and the STLs) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The panel hardware in this folder (the OpenSCAD source, the 8×8 STLs/3MF, and the SuperMini clamp) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The modified SuperMini case STL in [`esp32-s3-supermini/`](esp32-s3-supermini/README.md) is redistributed under BSD-3-Clause (Copyright 2025, Jeroen van Grondelle).
 
 It is a new OpenSCAD model, not a verbatim copy, inspired by [Customisable LED matrix diffuser grid](https://www.thingiverse.com/thing:4973163) by htcam (Thingiverse thing:4973163).
 
