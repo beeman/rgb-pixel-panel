@@ -6,7 +6,7 @@ The model is a one-piece two-colour print (white face + black grid) plus a separ
 
 Source: [`rgb-pixel-panel.scad`](rgb-pixel-panel.scad). Default 8×8 exports are in [`8x8/`](8x8/) and 8×16 exports (for two 8×8 boards side-by-side) are in [`8x16/`](8x16/).
 
-For the flat back plate, print [the standalone STL](8x8/rgb-pixel-panel_backplate.stl). The bundled two-colour 3MF and Creality Cloud listing were prepared with the original raised back plate.
+For the flat back plate, print [the standalone STL](8x8/rgb-pixel-panel-8x8_backplate.stl). The bundled two-colour 3MF and Creality Cloud listing were prepared with the original raised back plate.
 
 The 8×8 print files are also on Creality Cloud: [RGB Pixel Panel 8x8](https://www.crealitycloud.com/model-detail/rgb-pixel-panel-8x8-led-matrix-diffuser).
 
@@ -61,9 +61,9 @@ Export three STLs that share the same coordinate frame. Colour change is at `z =
 
 ```sh
 # Default 8x8
-openscad -o rgb-pixel-panel_face_white.stl -D 'part="face"' rgb-pixel-panel.scad
-openscad -o rgb-pixel-panel_grid_black.stl -D 'part="grid"' rgb-pixel-panel.scad
-openscad -o rgb-pixel-panel_backplate.stl  -D 'part="backplate"' rgb-pixel-panel.scad
+openscad -o 8x8/rgb-pixel-panel-8x8_face_white.stl -D 'part="face"' rgb-pixel-panel.scad
+openscad -o 8x8/rgb-pixel-panel-8x8_grid_black.stl -D 'part="grid"' rgb-pixel-panel.scad
+openscad -o 8x8/rgb-pixel-panel-8x8_backplate.stl  -D 'part="backplate"' rgb-pixel-panel.scad
 
 # 8x16 (two 8x8 boards side-by-side, 6x M3)
 openscad --export-format binstl -o 8x16/rgb-pixel-panel-8x16_face_white.stl -D 'part="face"' -D 'cols=16' -D 'rows=8' -D 'tiles_x=2' -D 'tiles_y=1' -D 'mount_holes_x=3' -D 'mount_holes_y=2' rgb-pixel-panel.scad
