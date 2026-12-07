@@ -4,7 +4,7 @@ A parametric OpenSCAD case and back plate for a WS2812-style 5050 matrix. Defaul
 
 The model is a one-piece two-colour print (white face + black grid) plus a separate back plate.
 
-Source: [`rgb-pixel-panel.scad`](rgb-pixel-panel.scad). Default 8×8 exports are in [`8x8/`](8x8/).
+Source: [`rgb-pixel-panel.scad`](rgb-pixel-panel.scad). Default 8×8 exports are in [`8x8/`](8x8/) and 8×16 exports (for two 8×8 boards side-by-side) are in [`8x16/`](8x16/).
 
 For the flat back plate, print [the standalone STL](8x8/rgb-pixel-panel_backplate.stl). The bundled two-colour 3MF and Creality Cloud listing were prepared with the original raised back plate.
 
@@ -18,7 +18,10 @@ All units are millimetres. These are the ones you are most likely to touch; ever
 | --- | --- | --- |
 | `cols`, `rows` | 8 | LED count |
 | `pitch` | 10.0 | LED centre-to-centre |
-| `pcb_size` | 79.9 | Board size (square). Set this to your actual board, not just `cols * pitch`. |
+| `tiles_x`, `tiles_y` | 1 | Number of tiled square boards placed edge-to-edge (e.g. `2`, `1` for two 8×8 boards side-by-side). Seam walls stay full-height to support abutting board edges. |
+| `tile_gap` | 0.0 | Optional gap between tiled boards (`0` = boards touch) |
+| `pcb_size` | 79.9 | Single board size (square). Set this to your actual board, not just `cols * pitch`. |
+| `pcb_size_x`, `pcb_size_y` | 0 | Optional explicit rectangular PCB width/depth (`0` derives from `pcb_size`, `tiles_x`/`tiles_y`, and `tile_gap`) |
 | `pcb_thickness` | 0.3 | Bare board thickness, away from the LEDs |
 | `pcb_clearance` | 0.25 | Extra pocket room each side of the board |
 | `pcb_pocket_h` | 0.6 | Locating pocket depth in the grid back (3 layers) |
@@ -32,6 +35,7 @@ All units are millimetres. These are the ones you are most likely to touch; ever
 | `cap_relief_h` | 1.3 | Relief height (clears a 1.0 mm cap plus a little) |
 | `foot_size` | 2.0 | Square feet at wall crossings, where there is no cap |
 | `plate_shim` | −0.3 | Leaves a flat plate with the default pocket and PCB. Raise to reduce play if needed. |
+| `mount_holes_x`, `mount_holes_y` | 2 | M3 holes along each X / Y edge (`2` = corners only, `3` = corners + midpoint; use `3`, `2` for 6× M3 on 8×16) |
 | `mount_hole_d` | 3.2 | M3 clearance in the back plate |
 | `grid_mount_hole_d` | 2.6 | Blind M3 pilot in the grid (stops at the white face) |
 | `mount_hole_inset` | 2.5 | Hole centre in from the outer edge |
@@ -39,7 +43,7 @@ All units are millimetres. These are the ones you are most likely to touch; ever
 | `pad_win_from_edge` | 8.0 | Window start, in from the pad-side PCB edge |
 | `pad_win_to_edge` | 42.0 | Window end, in from the pad-side PCB edge |
 | `pad_win_x_from` | 4.0 | Window left edge, from the PCB’s left edge |
-| `pad_win_x_to` | 76.0 | Window right edge, from the PCB’s left edge |
+| `pad_win_x_to` | 0 | Window right edge, from the PCB’s left edge (`0` = symmetric, `pcb_w - pad_win_x_from`) |
 | `window_corner_r` | 2.5 | Window corner radius |
 | `wire_side` | `"ymax"` | Which PCB edge the pad row sits along (`ymin` or `ymax`) |
 
@@ -47,16 +51,24 @@ All units are millimetres. These are the ones you are most likely to touch; ever
 
 The default 8×8 print is 90.4×90.4 mm (`pcb_size + 2*pcb_clearance + 2*frame_border`). Face + grid is 9.2 mm thick (`diffuser_thickness + grid_height + pcb_pocket_h`). The flat back plate is 1.6 mm thick.
 
-## Exporting other sizes (including 16×16)
+The 8×16 print in [`8x16/`](8x16/) holds two 79.9×79.9 mm 8×8 boards side-by-side (`159.8×79.9 mm` combined PCB, `170.3×90.4×9.2 mm` face + grid, `170.3×90.4×1.6 mm` flat back plate). The wall along the centre seam stays full-height so both abutting board edges sit flat, a single `151.8×34.0 mm` enclosed wire window exposes both pad rows plus the `DOUT→DIN` jumper between boards, and 6× M3×8 socket caps (4 corners + 2 long-edge midpoints) clamp the back plate.
 
-Set `cols` and `rows`, and set `pcb_size` to the board you actually have. Leave `pitch` at 10 mm unless your LEDs are on a different grid. A 16×16 at 10 mm pitch still fits a 260 mm bed (the model echoes about 170.5 mm square when `pcb_size` is 160 mm).
+## Exporting other sizes (including 8×16 and 16×16)
+
+Set `cols` and `rows`, and either set `tiles_x`/`tiles_y` (for tiled 8×8 boards) or set `pcb_size` / `pcb_size_x` / `pcb_size_y` to the board you actually have. Leave `pitch` at 10 mm unless your LEDs are on a different grid. Both 8×16 (`170.3×90.4 mm`) and 16×16 (`~170.5 mm` square at 10 mm pitch) fit a 260 mm bed.
 
 Export three STLs that share the same coordinate frame. Colour change is at `z = diffuser_thickness`.
 
 ```sh
+# Default 8x8
 openscad -o rgb-pixel-panel_face_white.stl -D 'part="face"' rgb-pixel-panel.scad
 openscad -o rgb-pixel-panel_grid_black.stl -D 'part="grid"' rgb-pixel-panel.scad
 openscad -o rgb-pixel-panel_backplate.stl  -D 'part="backplate"' rgb-pixel-panel.scad
+
+# 8x16 (two 8x8 boards side-by-side, 6x M3)
+openscad --export-format binstl -o 8x16/rgb-pixel-panel-8x16_face_white.stl -D 'part="face"' -D 'cols=16' -D 'rows=8' -D 'tiles_x=2' -D 'tiles_y=1' -D 'mount_holes_x=3' -D 'mount_holes_y=2' rgb-pixel-panel.scad
+openscad --export-format binstl -o 8x16/rgb-pixel-panel-8x16_grid_black.stl -D 'part="grid"' -D 'cols=16' -D 'rows=8' -D 'tiles_x=2' -D 'tiles_y=1' -D 'mount_holes_x=3' -D 'mount_holes_y=2' rgb-pixel-panel.scad
+openscad --export-format binstl -o 8x16/rgb-pixel-panel-8x16_backplate.stl  -D 'part="backplate"' -D 'cols=16' -D 'rows=8' -D 'tiles_x=2' -D 'tiles_y=1' -D 'mount_holes_x=3' -D 'mount_holes_y=2' rgb-pixel-panel.scad
 ```
 
 `part="body"` is face+grid together, for a preview. `part="assembly"` and `part="section"` are preview-only.
